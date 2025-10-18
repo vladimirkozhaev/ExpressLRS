@@ -25,6 +25,9 @@ public:
                 uint8_t PreambleLength, bool InvertIQ, uint8_t PayloadLength,
                 uint32_t flrcSyncWord=0, uint16_t flrcCrcSeed=0, uint8_t flrc=0);
     void SetFrequencyReg(uint32_t freq, SX12XX_Radio_Number_t radioNumber, bool doRx = false);
+    uint32_t getFrequencyForModule(uint8_t moduleIndex);
+    void SetOutputPowerForModule(int8_t power, SX12XX_Radio_Number_t module);
+    int8_t GetOutputPowerForModule(SX12XX_Radio_Number_t module) const;
     void SetOutputPower(int8_t power);
     void startCWTest(uint32_t freq, SX12XX_Radio_Number_t radioNumber);
 
@@ -53,7 +56,9 @@ private:
     SX1280_RadioOperatingModes_t currOpmode;
     uint8_t packet_mode;
     bool modeSupportsFei;
-    uint8_t pwrCurrent;
+    uint8_t activeModules;  // Количество активных модулей (1-MAX_RADIO_MODULES)
+    int8_t modulePowers[MAX_RADIO_MODULES];  // Мощность для каждого модуля
+    uint8_t pwrCurrent;  // Текущая мощность (для обратной совместимости)
     uint8_t pwrPending;
     SX1280_RadioOperatingModes_t fallBackMode;
 

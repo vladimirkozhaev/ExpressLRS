@@ -263,9 +263,21 @@ static void saveValueIndex(bool init)
         }
         case STATE_ANTENNA: {
             // Force Gemini when using dual band modes.
-            int newAntennaMode = get_elrs_airRateConfig(config.GetRate())->radio_type == RADIO_TYPE_LR1121_LORA_DUAL ? TX_RADIO_MODE_GEMINI : values_index;
+            int newAntennaMode = get_elrs_airRateConfig(config.GetRate())->radio_type == RADIO_TYPE_LR1121_LORA_DUAL ? TX_RADIO_MODE_MULTI : values_index;
             config.SetAntennaMode(newAntennaMode);
             break;
+        }
+
+    case ITEM_TX_NUM_MODULES: {
+            uint8_t numModules = config.GetNumModules();
+            if (adjust) {
+                // Изменяем количество модулей с учетом ограничений
+                numModules = adjust_uint8(numModules, 1, MAX_RADIO_MODULES, adjust);
+                config.SetNumModules(numModules);
+                // Обновляем количество активных модулей в драйвере
+                Radio.SetActiveModules(numModules);
+            }
+            return numModules;
         }
         case STATE_TELEMETRY:
             deferExecutionMillis(100, [val](){

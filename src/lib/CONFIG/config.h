@@ -130,6 +130,18 @@ public:
     uint8_t GetSwitchMode() const { return m_model->switchMode; }
     uint8_t GetAntennaMode() const { return m_model->txAntenna; }
     uint8_t GetLinkMode() const { return m_model->linkMode; }
+
+    // Получить количество активных модулей
+    uint8_t GetNumModules() const {
+        return m_model->numModules + 1;  // +1 так как 0=1 модуль, 1=2 модуля и т.д.
+    }
+
+    // Установить количество активных модулей
+    void SetNumModules(uint8_t count) {
+        // Ограничиваем количество модулей максимальным значением
+        m_model->numModules = (count > 0 && count <= MAX_RADIO_MODULES) ? (count - 1) : 0;
+        m_modified |= EVENT_CONFIG_MODEL_CHANGED;  // Помечаем конфигурацию как измененную
+    }
     bool GetModelMatch() const { return m_model->modelMatch; }
     bool     IsModified() const { return m_modified != 0; }
     uint8_t  GetVtxBand() const { return m_config.vtxBand; }

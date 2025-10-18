@@ -52,7 +52,13 @@ SX1280Driver::SX1280Driver(): SX12xxDriverCommon()
     instance = this;
     currOpmode = SX1280_MODE_SLEEP;
     lastSuccessfulPacketRadio = SX12XX_Radio_1;
-    fallBackMode = SX1280_MODE_STDBY_RC;
+    activeModules = 1;  // По умолчанию 1 активный модуль
+
+    // Инициализируем мощность для всех модулей значением по умолчанию
+    for (int i = 0; i < MAX_RADIO_MODULES; i++) {
+        modulePowers[i] = 13;  // Значение по умолчанию (13 дБм)
+    }
+    pwrCurrent = 13;  // Для обратной совместимости
 }
 
 void SX1280Driver::End()
@@ -181,6 +187,46 @@ void SX1280Driver::Config(uint8_t bw, uint8_t sf, uint8_t cr, uint32_t regfreq,
 /***
  * @brief: Schedule an output power change after the next transmit
  ***/
+// Установка мощности для конкретного модуля
+void SX1280Driver::SetOutputPowerForModule(int8_t power, SX12XX_Radio_Number_t module)
+{
+    // Ограничиваем значение мощности
+    int8_t pwr = constrain(power, SX1280_POWER_MIN, SX1280_POWER_MAX);
+
+    // Сохраняем значение мощности для модуля
+    uint8_t moduleIndex = 0;
+    if (module == SX12XX_Radio_2) moduleIndex = 1;
+    else if (module == SX12XX_Radio_3) moduleIndex = 2;
+    else if (module == SX12XX_Radio_4) moduleIndex = 3;
+
+    if (moduleIndex < MAX_RADIO_MODULES) {
+        modulePowers[moduleIndex] = pwr;
+    }
+
+    // Преобразуем в формат регистра (смещение -SX1280_POWER_MIN)
+    uint8_t pwrNew = pwr + (-SX1280_POWER_MIN);
+
+    // Устанавливаем мощность для модуля
+    hal.WriteCommand(SX1280_RADIO_SET_TXPARAMS, &pwrNew, 1, module);
+
+    DBGLN("Установлена мощность %d дБм для модуля %d", pwr, moduleIndex + 1);
+}
+
+// Получение текущей мощности для модуля
+int8_t SX1280Driver::GetOutputPowerForModule(SX12XX_Radio_Number_t module) const
+{
+    uint8_t moduleIndex = 0;
+    if (module == SX12XX_Radio_2) moduleIndex = 1;
+    else if (module == SX12XX_Radio_3) moduleIndex = 2;
+    else if (module == SX12XX_Radio_4) moduleIndex = 3;
+
+    if (moduleIndex < MAX_RADIO_MODULES) {
+        return modulePowers[moduleIndex];
+    }
+    return 0;  // Возвращаем 0 в случае ошибки
+}
+
+// Установка мощности для всех модулей (для обратной совместимости)
 void SX1280Driver::SetOutputPower(int8_t power)
 {
     uint8_t pwrNew = constrain(power, SX1280_POWER_MIN, SX1280_POWER_MAX) + (-SX1280_POWER_MIN);
@@ -445,9 +491,45 @@ void ICACHE_RAM_ATTR SX1280Driver::TXnbISR()
 
 void ICACHE_RAM_ATTR SX1280Driver::TXnb(uint8_t * data, uint8_t size, bool sendGeminiBuffer, uint8_t * dataGemini, SX12XX_Radio_Number_t radioNumber)
 {
+    // Если включен режим MULTI, отправляем через все активные модули
+    if (config.GetAntennaMode() == TX_RADIO_MODE_MULTI) {
+        // Сохраняем текущий режим работы
+        SX1280_RadioOperatingModes_t currentMode = currOpmode;
+
+        // Отправка через все активные модули
+        for (int i = 0; i < activeModules; i++) {
+            SX12XX_Radio_Number_t module = (SX12XX_Radio_Number_t)(1 << i);
+
+            // Проверяем доступность модуля
+            if (!hal.isModuleAvailable(module)) {
+                DBGLN("Ошибка: модуль %d недоступен для передачи", i + 1);
+                continue;
+            }
+
+            // Настройка частоты для модуля
+            uint32_t freq = getFrequencyForModule(i);
+            SetFrequencyForModule(module, freq);
+
+            // Настройка мощности для модуля
+            SetOutputPowerForModule(modulePowers[i], module);
+
+            // Логирование информации о передаче
+            DBGLN("Передача через модуль %d, мощность: %d дБм, частота: %lu Гц",
+                 i + 1, modulePowers[i], freq);
+
+            // Отправка данных
+            hal.WriteBuffer(0, data, size, module);
+        }
+
+        // Восстанавливаем предыдущий режим работы
+        SetMode(currentMode, SX12XX_Radio_All);
+        return;
+    }
+
+    // Стандартная логика для одиночного модуля
     transmittingRadio = radioNumber;
 
-    //catch TX timeout
+    // Проверка таймаута передачи
     if (currOpmode == SX1280_MODE_TX)
     {
         DBGLN("Timeout!");

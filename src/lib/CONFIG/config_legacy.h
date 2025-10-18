@@ -55,17 +55,18 @@ typedef struct {
 
 // V7
 typedef struct {
-    uint32_t    rate:4,
-                tlm:4,
-                power:3,
-                switchMode:2,
-                boostChannel:3,
-                dynamicPower:1,
-                modelMatch:1,
-                txAntenna:2,
-                ptrStartChannel:4,
-                ptrEnableChannel:5,
-                linkMode:3;
+    uint32_t    rate:4,           // Скорость передачи
+                tlm:4,            // Интервал телеметрии
+                power:3,          // Мощность передачи
+                switchMode:2,     // Режим переключения
+                boostChannel:3,   // Канал для динамического усиления
+                dynamicPower:1,   // Флаг динамической мощности
+                modelMatch:1,     // Соответствие модели
+                txAntenna:2,      // Выбор антенны
+                ptrStartChannel:4, // Начальный канал PTR
+                ptrEnableChannel:5, // Канал включения PTR
+                linkMode:2,       // Режим связи
+                numModules:2;     // Количество активных модулей (0=1, 1=2, 2=3, 3=4)
 } v7_model_config_t;
 
 typedef struct {
