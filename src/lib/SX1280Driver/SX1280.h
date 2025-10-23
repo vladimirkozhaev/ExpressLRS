@@ -4,6 +4,7 @@
 #include "SX1280_Regs.h"
 #include "SX1280_hal.h"
 #include "SX12xxDriverCommon.h"
+#include "common.h"
 
 #ifdef PLATFORM_ESP8266
 #include <cstdint>
@@ -29,8 +30,14 @@ public:
     void SetOutputPowerForModule(int8_t power, SX12XX_Radio_Number_t module);
     int8_t GetOutputPowerForModule(SX12XX_Radio_Number_t module) const;
     void SetOutputPower(int8_t power);
-    void startCWTest(uint32_t freq, SX12XX_Radio_Number_t radioNumber);
+    void CommitOutputPower();
 
+    /**
+     * @brief Устанавливает частоту для указанного радио-модуля
+     * @param module Номер модуля (SX12XX_Radio_1, SX12XX_Radio_2 и т.д.)
+     * @param freq Частота в Гц
+     */
+    void SetFrequencyForModule(SX12XX_Radio_Number_t module, uint32_t freq);
 
     bool GetFrequencyErrorbool(SX12XX_Radio_Number_t radioNumber);
     bool FrequencyErrorAvailable() const { return modeSupportsFei && (LastPacketSNRRaw > 0); }

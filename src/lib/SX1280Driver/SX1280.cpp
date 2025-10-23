@@ -3,7 +3,34 @@
 #include "SX1280.h"
 #include "logging.h"
 #include "RFAMP_hal.h"
+#include "common.h"
+#include "config.h"
 #include <math.h>
+
+SX1280Hal hal;
+
+void ICACHE_RAM_ATTR SX1280Driver::SetFrequencyForModule(SX12XX_Radio_Number_t module, uint32_t freq) {
+    // Проверяем валидность номера модуля
+    if (module != SX12XX_Radio_1 && module != SX12XX_Radio_2 &&
+        module != SX12XX_Radio_3 && module != SX12XX_Radio_4) {
+        DBGLN("SX1280: Ошибка: неверный номер модуля %d", module);
+        return;
+    }
+
+    // Проверяем, что модуль доступен
+    if (!hal.isModuleAvailable(module)) {
+        DBGLN("SX1280: Модуль %d недоступен", module);
+        return;
+    }
+
+    // Сохраняем текущую частоту
+    currFreq = freq;
+
+    // Устанавливаем частоту для модуля
+    SetFrequencyReg(freq, module);
+
+    DBGLN("SX1280: Установлена частота %lu Гц для модуля %d", freq, module);
+}
 
 SX1280Hal hal;
 SX1280Driver *SX1280Driver::instance = NULL;

@@ -9,7 +9,9 @@ enum
     SX12XX_Radio_NONE = 0b00000000,     // Bit mask for no radio
     SX12XX_Radio_1    = 0b00000001,     // Bit mask for radio 1
     SX12XX_Radio_2    = 0b00000010,     // Bit mask for radio 2
-    SX12XX_Radio_All  = 0b00000011      // bit mask for both radios
+    SX12XX_Radio_3    = 0b00000100,     // Bit mask for radio 3
+    SX12XX_Radio_4    = 0b00001000,     // Bit mask for radio 4
+    SX12XX_Radio_All  = 0b00001111      // Bit mask for all radios
 };
 
 class SX12xxDriverCommon
