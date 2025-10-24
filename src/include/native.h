@@ -98,8 +98,8 @@ inline void delay(int32_t time) {
 #define bit(x) (1 << (x))
 inline unsigned long millis() { return 0; }
 inline void delayMicroseconds(int delay) { }
-inline char *itoa(int32_t value, char *str, int base) { sprintf(str, "%d", value); return str; }
-inline char *utoa(uint32_t value, char *str, int base) { sprintf(str, "%u", value); return str; }
+inline char *itoa(int32_t value, char *str, int base) { snprintf(str, 32, "%d", value); return str; }
+inline char *utoa(uint32_t value, char *str, int base) { snprintf(str, 32, "%u", value); return str; }
 #define constrain(amt,low,high) ((amt)<(low)?(low):((amt)>(high)?(high):(amt)))
 
 #ifdef _WIN32

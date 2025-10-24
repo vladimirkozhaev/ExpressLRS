@@ -36,7 +36,7 @@ typedef struct __attribute__((packed)) {
     uint16_t payloadSize;
 } mspHeaderV2_t;
 
-typedef struct {
+typedef struct mspPacket {
     mspPacketType_e type;
     uint8_t         flags;
     uint16_t        function;

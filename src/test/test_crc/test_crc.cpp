@@ -14,10 +14,10 @@
 static char *genMsg(uint8_t bytes[], int len) {
     static char buf[80];
     char hex[4];
-    sprintf(buf, "bytes ");
+    snprintf(buf, sizeof(buf), "bytes ");
     for (int i = 0; i < len; i++)
     {
-        sprintf(hex, "%02x ", bytes[i]);
+        snprintf(hex, sizeof(hex), "%02x ", bytes[i]);
         strcat(buf, hex);
     }
     return buf;

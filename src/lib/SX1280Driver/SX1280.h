@@ -3,7 +3,7 @@
 #include "targets.h"
 #include "SX1280_Regs.h"
 #include "SX1280_hal.h"
-#include "SX12xxDriverCommon.h"
+#include "SX12xxDriverCommon/SX12xxDriverCommon.h"
 #include "common.h"
 
 #ifdef PLATFORM_ESP8266
@@ -95,5 +95,6 @@ private:
     static void IsrCallback(SX12XX_Radio_Number_t radioNumber);
     bool RXnbISR(uint16_t irqStatus, SX12XX_Radio_Number_t radioNumber); // ISR for non-blocking RX routine
     void TXnbISR(); // ISR for non-blocking TX routine
-    void CommitOutputPower();
+    void startCWTest(uint32_t freq, SX12XX_Radio_Number_t radioNumber);
+
 };

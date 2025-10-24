@@ -25,7 +25,7 @@ Modified and adapted by Alessandro Carcione for ELRS project
 SX1280Hal *SX1280Hal::instance = NULL;
 
 SX1280Hal::SX1280Hal()
-{
+{   
     instance = this;
 }
 
