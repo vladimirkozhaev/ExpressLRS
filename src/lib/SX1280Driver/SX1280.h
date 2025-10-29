@@ -3,7 +3,7 @@
 #include "targets.h"
 #include "SX1280_Regs.h"
 #include "SX1280_hal.h"
-#include "SX12xxDriverCommon/SX12xxDriverCommon.h"
+#include "SX12xxDriverCommon.h"
 #include "common.h"
 
 #ifdef PLATFORM_ESP8266
